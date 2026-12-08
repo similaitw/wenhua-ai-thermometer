@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 導入教學公開課</title>
+<meta name="claude:search" content="AI 導入教學公開課：國中八年級理化「熱脹冷縮與自製溫度計」的課堂整合網站。包含分段計時的課堂流程、數位平台入口、可填空並複製的 AI 提示詞產生器（附個資檢查）、數位版「與 AI 協作」學習單，以及可比較兩支溫度計的熱脹冷縮模擬實驗室與觀課紀錄表。暖紅與冷藍配色，頂部有溫度計插圖。">
+<style>
+/* VOICE: 清楚、溫暖、教室現場用；IDEA: 一支自製溫度計——液柱高度就是課堂進度
+   PICTURE: 頂部大溫度計插圖，液柱隨計時上升；COLOUR/TYPE: 熱紅 #d9480f、冷藍 #1864ab、白底；Noto Sans TC
+   LAYOUT: 標題+溫度計，下方分頁（流程/工具/提示詞/學習單/觀課），手機底部導覽 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141a);--ink:light-dark(#1b2430,#e8edf2);--mut:light-dark(#5b6675,#9aa7b5);--line:light-dark(#e3e7ec,#26313d);--card:light-dark(#f6f8fa,#17202a);--hot:light-dark(#d9480f,#ff7a45);--cold:light-dark(#1864ab,#5aa9ff);--ok:light-dark(#2b8a3e,#69db7c);--warn:light-dark(#b35c00,#ffc078)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:76px}
+h1,h2,h3{text-wrap:balance;line-height:1.2}h2{font-size:24px;margin:0 0 6px}h3{font-size:17px;margin:18px 0 6px}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer}
+button.pri{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+textarea{min-height:84px;resize:vertical}
+.wrap{max-width:900px;margin:0 auto;padding:0 max(4vw,14px)}
+.card{background:var(--card);border-radius:14px;padding:16px;margin:12px 0}
+.mut{color:var(--mut);font-size:14px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:linear-gradient(115deg,var(--hot),#e8590c 40%,var(--cold));color:#fff}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:16px;align-items:center;padding-block:22px}
+.hero h1{font-size:clamp(26px,5vw,40px);margin:0 0 6px}.hero p{margin:0;opacity:.95;font-size:15px}
+.hero svg{width:100%;height:230px}
+#liq{transition:height .6s,y .6s}
+</style>
+<header class="hero"><div class="wrap">
+  <div>
+    <p style="font-weight:700;letter-spacing:.02em">AI 導入教學公開課｜中小學人工智慧（AI）教學實踐計畫</p>
+    <h1>熱脹冷縮與自製溫度計</h1>
+    <p>宜蘭縣立文化國中｜801班｜理化 5-1｜授課：石瑩潔老師</p>
+    <p>115.12.08（二）第 5 節｜本公開課為第 2 節（45 分鐘）</p>
+    <p id="heroPhase" style="margin-top:10px;font-weight:700">課堂尚未開始</p>
+  </div>
+  <svg viewBox="0 0 60 230" aria-label="溫度計顯示課堂進度">
+    <rect x="20" y="8" width="20" height="178" rx="10" fill="rgba(255,255,255,.25)" stroke="#fff" stroke-width="2"/>
+    <circle cx="30" cy="200" r="22" fill="#fff"/>
+    <circle cx="30" cy="200" r="16" fill="#e03131"/>
+    <rect id="liq" x="25" y="180" width="10" height="20" fill="#e03131"/>
+    <g stroke="#fff" stroke-width="1.5"><line x1="42" y1="40" x2="50" y2="40"/><line x1="42" y1="80" x2="50" y2="80"/><line x1="42" y1="120" x2="50" y2="120"/><line x1="42" y1="160" x2="50" y2="160"/></g>
+  </svg>
+</div></header>
+
+<style>
+nav{position:fixed;bottom:0;left:0;right:0;z-index:9;background:var(--bg);border-top:1px solid var(--line);display:flex}
+nav a{flex:1;text-align:center;padding:8px 2px 10px;color:var(--mut);text-decoration:none;font-size:13px;min-height:56px}
+nav a b{display:block;font-size:15px;color:var(--ink)}
+nav a.on{color:var(--hot);box-shadow:inset 0 3px 0 var(--hot)}nav a.on b{color:var(--hot)}
+section{display:none;padding:18px 0}section.on{display:block}
+</style>
+<nav id="nav">
+  <a href="#flow"><b>流程</b>計時</a>
+  <a href="#lab"><b>實驗</b>模擬</a>
+  <a href="#tools"><b>工具</b>入口</a>
+  <a href="#prompts"><b>提示詞</b>AI</a>
+  <a href="#sheet"><b>學習單</b>學生</a>
+  <a href="#observe"><b>觀課</b>紀錄</a>
+</nav>
+
+<main class="wrap">
+
+<!-- 流程 -->
+<style>
+.timer{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.big{font-size:clamp(40px,10vw,64px);font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.ph{border-left:6px solid var(--line);padding:12px 14px;margin:10px 0;background:var(--card);border-radius:0 12px 12px 0;cursor:pointer}
+.ph.cur{border-color:var(--hot)}.ph.done{opacity:.6}
+.ph .t{display:flex;justify-content:space-between;gap:8px;font-weight:700}.ph .t span{white-space:nowrap;color:var(--hot)}
+.ph ul{margin:6px 0 0;padding-left:20px}.tag{display:inline-block;font-size:13px;padding:1px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);margin-right:4px}
+</style>
+<section id="flow">
+  <h2>課堂流程與計時</h2>
+  <p class="mut">點選任一階段可切換；計時結束會在畫面上提示。</p>
+  <div class="card timer">
+    <div><div id="tName" style="font-weight:700">選擇階段開始</div><div class="big" id="tClock">00:00</div></div>
+    <div class="row" style="flex-direction:column;align-items:stretch">
+      <button class="pri" id="tGo">開始</button><button id="tNext">下一階段</button><button id="tReset">重設</button>
+    </div>
+  </div>
+  <div id="phases"></div>
+</section>
+
+<!-- 工具 -->
+<style>
+.tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.tool{display:block;padding:14px;border-radius:12px;background:var(--card);color:var(--ink);text-decoration:none;border:1px solid var(--line)}
+.tool b{display:block;font-size:17px}.tool small{color:var(--mut)}
+.safe li{margin:4px 0}
+</style>
+<section id="tools">
+  <h2>數位工具入口</h2>
+  <p class="mut">對應教案：課前因材網、均一派發任務；課中 Chromebook＋OHA 點名、e度提問；課後均一 073v.5-2「熱量」影片。</p>
+  <div class="tools">
+    <a class="tool" href="https://adl.edu.tw/" target="_blank" rel="noopener"><b>因材網／e度</b><small>adl.edu.tw｜與 e度討論溫度計問題</small></a>
+    <a class="tool" href="https://www.junyiacademy.org/" target="_blank" rel="noopener"><b>均一教育平台</b><small>課後任務 073v.5-2 熱量（5'11）</small></a>
+    <a class="tool" href="https://classroom.google.com/" target="_blank" rel="noopener"><b>Google Classroom</b><small>派發與繳交</small></a>
+    <div class="tool"><b>OHA 雲端教室</b><small>出席點選、學習管理（依老師提供的入口登入）</small></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">課後作業</h3>
+    <p style="margin:0">自然附錄本 p.26 第 1、2、4、5 題，p.27 第 7 題；均一平台任務 073v.5-2 熱量。</p>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">安全與 AI 使用原則</h3>
+    <ul class="safe">
+      <li>依老師示範操作熱水與玻璃器材，不嬉戲、不直接接觸燙熱容器；打翻立即告知老師。</li>
+      <li>不輸入姓名、帳號、照片、聯絡方式等可辨識個人的資料，只輸入去識別化的觀察文字。</li>
+      <li>先自己觀察、紀錄，再問 AI；AI 給的是「待查證的說法」，不能代替觀察、測量或代寫結論。</li>
+      <li>紀錄中標明哪裡有 AI 協助。</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 實驗室 -->
+<style>
+.bath{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bath button{font-weight:700}.bath button.on{color:#fff;border-color:transparent}
+.bath button[data-t="80"].on{background:#e8590c}.bath button[data-t="5"].on{background:#1971c2}.bath button[data-t="25"].on{background:#5c7f67}
+.labgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.dev{background:var(--card);border-radius:14px;padding:10px}
+.dev h3{margin:0 0 4px;display:flex;justify-content:space-between;gap:6px}.dev h3 span{font-size:14px;font-weight:600;white-space:nowrap}
+.devsvg{width:100%;height:auto;max-height:320px;display:block}
+.dev select{margin-top:6px;min-height:42px;font-size:15px;padding:4px 6px}
+.over{color:#fff;background:#c92a2a;border-radius:8px;padding:2px 8px;font-size:13px;display:none}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px}
+.stat{background:var(--bg);border-radius:10px;padding:8px}.stat small{color:var(--mut);font-size:13px}.stat b{display:block;font-size:21px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:230px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.lg{display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:14px}.lg i{width:18px;height:4px;border-radius:2px;display:inline-block}
+.think li{margin:6px 0}
+</style>
+<section id="lab">
+  <h2>模擬實驗室：自製溫度計</h2>
+  <p class="mut">兩支自製溫度計 A、B 放進同一個水浴。改變設計、切換水溫，觀察液柱變化。數值依水的實際密度與熱膨脹係數估算，供推理練習用，仍以真實操作為準。</p>
+  <div class="card">
+    <div class="bath" id="bathBtns"><button data-t="80">熱水 80°C</button><button data-t="5">冰水 5°C</button><button data-t="25" class="on">室溫 25°C</button></div>
+    <div class="row" style="margin-top:8px"><label class="mut" for="spd">模擬速度</label><select id="spd" style="width:auto"><option value="1">×1 真實</option><option value="10" selected>×10</option><option value="30">×30</option></select><button id="labRun">暫停</button><button id="labReset">重新開始</button></div>
+  </div>
+  <div class="labgrid" id="devs"></div>
+  <div class="card stats" id="stats"></div>
+  <div class="card">
+    <div><span class="lg"><i style="background:var(--hot)"></i>A 液柱高度</span><span class="lg"><i style="background:var(--cold)"></i>B 液柱高度</span><span class="mut">（公分，虛線＝換水浴）</span></div>
+    <div class="fig"><svg id="labChart"></svg></div>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">實驗紀錄</h3>
+    <div class="row"><button class="pri" id="labRec">記錄目前讀數</button><button id="labToSheet">A 的結果寫入學習單</button><button id="labToAI">A 的結果帶入提示詞①</button><span class="mut" id="labMsg"></span></div>
+    <div style="overflow-x:auto;margin-top:8px"><table class="stack"><thead><tr><th>裝置</th><th>水浴</th><th>等待</th><th>液溫</th><th>液柱</th><th>變化</th></tr></thead><tbody id="labRows"></tbody></table></div>
+    <div class="row" style="margin-top:8px"><button data-labcopy="1">複製紀錄</button><button id="labClr">清除紀錄</button></div>
+  </div>
+  <div class="card think">
+    <h3 style="margin-top:0">想一想（可帶去問 e度再查證）</h3>
+    <ol>
+      <li>剛放進熱水的前幾秒，液柱為什麼先<b>下降一點</b>才上升？是誰先受熱？</li>
+      <li>把 B 換成細管、其他條件和 A 相同，誰的變化比較明顯？「變化明顯」等於「比較準確」嗎？</li>
+      <li>要公平比較兩組溫度計，哪些條件必須相同？</li>
+      <li>瓶口漏氣的溫度計會怎樣？水和酒精，哪一種膨脹得比較多？</li>
+      <li>液體從管口溢出後再放回室溫，液柱還會回到原來的高度嗎？</li>
+    </ol>
+  </div>
+</section>
+
+<!-- 提示詞 -->
+<style>
+.pt{border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
+.pt pre{white-space:pre-wrap;background:var(--card);padding:12px;border-radius:10px;margin:8px 0;font:inherit;font-size:15px}
+.alert{padding:8px 12px;border-radius:10px;font-size:14px;margin-top:6px}
+.alert.w{background:light-dark(#fff4e6,#3a2a12);color:var(--warn)}.alert.o{background:light-dark(#ebfbee,#13301b);color:var(--ok)}
+</style>
+<section id="prompts">
+  <h2>AI 提示詞產生器</h2>
+  <p class="mut">填入方括號的內容，系統會先做個資檢查，再複製貼到因材網 e度。</p>
+  <div id="ptList"></div>
+</section>
+
+<!-- 學習單 -->
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
+td input,td select{min-height:40px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;white-space:normal;color:var(--mut)}}
+</style>
+<section id="sheet">
+  <h2>「與 AI 協作」學習單</h2>
+  <p class="mut">內容只存在這台裝置的瀏覽器裡（自動儲存），請勿填寫姓名。</p>
+  <div class="card">
+    <label class="mut">組別代號（例：第 3 組）</label><input data-k="s_group">
+    <h3>一、觀察與問題</h3>
+    <label class="mut">我看到什麼？</label><textarea data-k="s_see"></textarea>
+    <label class="mut">我想知道什麼？</label><textarea data-k="s_ask"></textarea>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">二、自製溫度計紀錄</h3>
+    <label class="mut">裝置設計（材料與構造）</label><textarea data-k="s_build" placeholder="例：玻璃瓶裝滿有色水，插入細吸管，用黏土封住瓶口"></textarea>
+    <table class="stack"><thead><tr><th>操作條件</th><th>液柱變化</th><th>變化量／時間</th><th>備註</th></tr></thead>
+    <tbody id="recRows"></tbody></table>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">三、AI 回應查核</h3>
+    <p class="mut" style="margin:0">把 AI 的說法拆開：哪些有實驗紀錄或課本支持？哪些只是推論？</p>
+    <table class="stack"><thead><tr><th>AI 的說法</th><th>類型</th><th>證據來源</th><th>結果</th></tr></thead>
+    <tbody id="chkRows"></tbody></table>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">四、小組結論（用自己的話）</h3>
+    <textarea data-k="s_conc"></textarea>
+    <h3>五、出口回饋</h3>
+    <label class="mut">我的觀察證據</label><textarea data-k="s_e1"></textarea>
+    <label class="mut">我查證的一項 AI 說法</label><textarea data-k="s_e2"></textarea>
+    <label class="mut">我仍想問的問題</label><textarea data-k="s_e3"></textarea>
+    <div class="row" style="margin-top:12px"><button class="pri" data-copy="sheet">複製整份學習單</button><button data-clear="s_">清空</button><span class="mut" data-msg="sheet"></span></div>
+  </div>
+  <div class="card" id="aichk">
+    <h3 style="margin-top:0">六、AI 檢核學習單</h3>
+    <p class="mut" style="margin:0 0 8px">填完後產生檢核提示詞，貼到因材網 e度。AI 只依規準指出哪裡做到、哪裡還缺，<b>不代寫答案</b>；修改由小組自己完成。</p>
+    <table class="stack"><thead><tr><th>規準</th><th>達成的樣子</th><th>對應目標</th></tr></thead><tbody>
+      <tr><td>A 現象與概念</td><td>說出受熱體積膨脹、冷卻收縮，且用「大部分物質」而非「所有物質」</td><td>目標 1</td></tr>
+      <tr><td>B 觀察證據</td><td>結論引用自己紀錄的條件與數據（液柱上升／下降多少、等多久）</td><td>目標 2</td></tr>
+      <tr><td>C 事實與推論</td><td>AI 說法有標「事實／推論」，並寫出用課本或實驗紀錄查證的結果</td><td>目標 4</td></tr>
+      <tr><td>D 準確度因素</td><td>至少一項影響讀值或準確度的因素，並提出公平比較的方法</td><td>目標 3</td></tr>
+    </tbody></table>
+    <div class="row" style="margin-top:10px"><button id="loadDemo">載入範例學習單</button><button class="pri" id="mkChk">產生 AI 檢核提示詞</button></div>
+    <div id="chkWarn"></div>
+    <pre id="chkOut" style="white-space:pre-wrap;background:var(--bg);padding:12px;border-radius:10px;font:inherit;font-size:14px;max-height:320px;overflow:auto;display:none"></pre>
+    <div class="row"><button id="cpChk" style="display:none">複製檢核提示詞</button><span class="mut" id="chkMsg"></span></div>
+    <details style="margin-top:12px"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700">看範例：AI 檢核回饋（對應範例學習單）</summary>
+    <div style="background:var(--bg);border-radius:10px;padding:12px;font-size:15px">
+      <p class="mut" style="margin-top:0">以下為示範用的回饋樣貌，實際內容以 e度回覆為準。</p>
+      <p><b>A 現象與概念：部分達成</b><br>你們寫到「熱水中液柱上升、冰水中下降」，有說出熱脹冷縮。但結論寫「所有物質受熱都會膨脹」，請對照課本，這句話的範圍需要調整嗎？</p>
+      <p><b>B 觀察證據：達成</b><br>結論引用了「放入熱水 60 秒，液柱上升 8.6 公分」，條件和數據都清楚。</p>
+      <p><b>C 事實與推論：部分達成</b><br>「玻璃也會膨脹，所以液柱一開始先下降」被標成「事實」，但證據來源寫「找不到證據」。你們在熱水那列備註寫了「前幾秒好像先降一點」，這是觀察；「因為玻璃膨脹」則是在說原因。這兩部分各算事實還是推論？可以用課本或什麼實驗來查證？</p>
+      <p><b>D 準確度因素：未達成</b><br>學習單還沒有寫到影響準確度的因素。你們和別組的裝置有哪裡不一樣？要怎麼比，才算公平？</p>
+      <p style="margin-bottom:0"><b>給小組的一個問題：</b>如果把細吸管換成粗吸管，同樣放進熱水 60 秒，你預測液柱變化會怎樣？要怎麼驗證？</p>
+    </div></details>
+    <h3>AI 檢核後，我們修改了什麼？（標明 AI 協助處）</h3>
+    <textarea data-k="s_fix" placeholder="例：依 AI 提醒，把「所有物質」改成「大部分物質」，並對照課本 p.131 確認"></textarea>
+  </div>
+</section>
+
+<!-- 觀課 -->
+<style>
+.ob{border-bottom:1px solid var(--line);padding:10px 0}
+.ob .q{font-size:15px}.yn,.sc{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.yn label,.sc label{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:44px;border:1px solid var(--line);border-radius:10px;cursor:pointer;padding:0 10px}
+.yn input,.sc input{position:absolute;opacity:0;width:1px;height:1px}
+.yn input:checked+span,.sc input:checked+span{font-weight:800;color:var(--hot)}
+.yn label:has(input:checked),.sc label:has(input:checked){border-color:var(--hot);background:light-dark(#fff4e6,#3a2112)}
+</style>
+<section id="observe">
+  <h2>觀課紀錄</h2>
+  <p class="mut">對應兩份紙本表單：「AI 教學實踐公開觀議課暨入校輔導紀錄表」與「文化國中公開授課觀課紀錄表」。填完可一鍵複製文字，再謄寫或貼上。</p>
+  <div class="card"><label class="mut">觀課者</label><input data-k="o_name"></div>
+  <div class="card">
+    <h3 style="margin-top:0">A. 數位工具／AI 融入教學觀察</h3><div id="aiObs"></div>
+    <h3>綜整建議</h3><p class="mut" style="margin:0">教學流程、數位工具／AI 融入亮點、學生學習反應</p>
+    <textarea data-k="o_sum" style="min-height:140px"></textarea>
+  </div>
+  <div class="card">
+    <h3 style="margin-top:0">B. 觀課重點量化（5 最高）</h3><div id="scObs"></div>
+    <h3>質性描述</h3><textarea data-k="o_qual" style="min-height:120px"></textarea>
+    <h3>觀課後的學習與省思</h3><textarea data-k="o_ref" style="min-height:120px"></textarea>
+    <div class="row" style="margin-top:12px"><button class="pri" data-copy="obs">複製觀課紀錄</button><button data-clear="o_">清空</button><span class="mut" data-msg="obs"></span></div>
+  </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={};try{S=JSON.parse(localStorage.getItem('hx-lesson')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('hx-lesson',JSON.stringify(S))}catch(e){}};
+
+/* ---------- 分頁 ---------- */
+const tabs=['flow','lab','tools','prompts','sheet','observe'];
+const route=()=>{const h=location.hash.slice(1);const t=tabs.includes(h)?h:'flow';
+  tabs.forEach(x=>document.getElementById(x).classList.toggle('on',x===t));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+t));scrollTo(0,0)};
+addEventListener('hashchange',route);
+
+/* ---------- 流程 ---------- */
+const P=[
+ {n:'引起動機',m:8,act:['Chromebook 登入 OHA 點選出席，開啟因材網及課本','呈現生活中熱脹冷縮現象或影片，學生先說「看到什麼」「想知道什麼」','回顧課前平台任務：如何讓裝置把看不見的溫度變化呈現出來？'],ai:'學生先形成自己的問題，老師再示範提示詞（年級＋現象＋想釐清的問題）',ev:'能否描述現象並提出可探究問題'},
+ {n:'課文整理與小組共學',m:7,act:['閱讀課本並記錄熱脹冷縮重點，同組互相檢核','完成學習單「觀察／問題」欄'],ai:'—',ev:'課本重點、學習單'},
+ {n:'製作與觀察',m:15,act:['依示範製作簡易溫度計','觀察水與玻璃受熱、冷卻時的變化','記錄操作條件與結果，分工操作、檢查安全'],ai:'已完成觀察後，用提示詞①請 AI 分清「事實」與「推論」',ev:'是否分工合作、記錄條件並以證據說明'},
+ {n:'AI 對話與證據查核',m:8,act:['小組帶著自己的紀錄詢問因材網 e度','把 AI 回應與課本、實際現象逐項比對','共同撰寫結論'],ai:'提示詞②比較裝置；追問「哪一句有實驗紀錄支持？」「有沒有和課本不一致？」',ev:'AI 回應中哪些是推論、如何查證'},
+ {n:'總結活動',m:7,act:['各組比較自製溫度計，分享一項提升讀值穩定或準確度的因素及證據','老師統整：大部分物質受熱膨脹、冷卻收縮','完成出口回饋三句'],ai:'老師可用 e度產生概念檢核追問，確認後再問全班',ev:'能否說明熱脹冷縮、用觀察支持解釋、指出 AI 說法如何查證'}
+];
+let cur=-1,left=0,run=false,tick=null;const total=P.reduce((a,p)=>a+p.m,0);
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+const drawPh=()=>{$('#phases').innerHTML=P.map((p,i)=>`<div class="ph ${i===cur?'cur':''} ${i<cur?'done':''}" data-i="${i}">
+ <div class="t">${esc(p.n)}<span>${p.m} 分鐘</span></div><ul>${p.act.map(a=>`<li>${esc(a)}</li>`).join('')}</ul>
+ <div style="margin-top:6px"><span class="tag">AI</span>${esc(p.ai)}</div><div class="mut"><span class="tag">評量</span>${esc(p.ev)}</div></div>`).join('')};
+const thermo=()=>{const done=P.slice(0,Math.max(cur,0)).reduce((a,p)=>a+p.m*60,0)+(cur>=0?P[cur].m*60-left:0);
+  const h=20+160*Math.min(1,done/(total*60));const l=$('#liq');l.setAttribute('height',h);l.setAttribute('y',200-h);
+  $('#heroPhase').textContent=cur<0?'課堂尚未開始':`進行中：${P[cur].n}（剩 ${fmt(left)}）`};
+const show=()=>{$('#tName').textContent=cur<0?'選擇階段開始':`${cur+1}. ${P[cur].n}`;$('#tClock').textContent=fmt(left);
+  $('#tClock').style.color=left===0&&cur>=0?'var(--hot)':'';$('#tGo').textContent=run?'暫停':'開始';thermo()};
+const pick=i=>{cur=i;left=P[i].m*60;drawPh();show()};
+const stop=()=>{run=false;clearInterval(tick);show()};
+$('#tGo').onclick=()=>{if(cur<0)pick(0);if(run)return stop();run=true;tick=setInterval(()=>{if(left>0)left--;if(left===0){stop();$('#tName').textContent+=' ── 時間到！'}show()},1000);show()};
+$('#tNext').onclick=()=>{stop();pick(Math.min(cur+1,P.length-1))};
+$('#tReset').onclick=()=>{stop();cur=-1;left=0;drawPh();show()};
+$('#phases').onclick=e=>{const d=e.target.closest('.ph');if(d){stop();pick(+d.dataset.i)}};
+
+/* ---------- 提示詞 ---------- */
+const T=[
+ {id:'p0',n:'示範：引導提問（引起動機）',f:[['現象','例：熱水倒進玻璃杯，杯子發出聲音']],t:'我是國中八年級學生，看到【{0}】。請用提問引導我想一想熱可能造成什麼變化，先問我一個問題，不要直接給結論。'},
+ {id:'p1',n:'① 已完成觀察、準備解釋',f:[['觀察紀錄（不含個資）','例：溫度計放入熱水 1 分鐘，液柱上升約 2 公分']],t:'我們是國中八年級小組。觀察紀錄是【{0}】。請用八年級程度提出一種可能解釋，分清楚「我們觀察到的事實」和「你的推論」，再問我們一個問題；不可增加紀錄中沒有的數據。'},
+ {id:'p2',n:'② 準備比較裝置',f:[['自製溫度計的材料與構造','例：玻璃瓶裝有色水，插細吸管，黏土封口']],t:'我們的自製溫度計設計是【{0}】。請列出三個可能影響讀值穩定或測量準確度的因素，並各提出一種可以公平比較的方法；先不要判斷哪一組最好。'},
+ {id:'p3',n:'追問（查證時使用）',f:[],t:'你剛才的回答中，哪一句有我們的實驗紀錄支持？哪一句只是推論？有沒有和課本說法不一致的地方？'},
+ {id:'p4',n:'教師用：概念檢核追問',f:[],t:'請針對「大部分物質受熱體積膨脹、冷卻體積收縮」，為國中八年級學生設計一個概念檢核追問，要能看出學生是否會用觀察證據解釋，請不要附上答案。'}
+];
+const pii=s=>{const r=[];if(/\d{6,}/.test(s))r.push('長串數字（學號／帳號？）');if(/09\d{2}[-\s]?\d{3}[-\s]?\d{3}/.test(s))r.push('手機號碼');if(/@/.test(s))r.push('電子郵件');if(/(姓名|座號|我叫|同學.{1,3}說)/.test(s))r.push('姓名或座號');return r};
+const fill=t=>t.t.replace(/\{(\d)\}/g,(m,i)=>(S[t.id+'_'+i]||'').trim()||t.f[i][0]);
+$('#ptList').innerHTML=T.map(t=>`<div class="pt"><h3 style="margin:0 0 6px">${esc(t.n)}</h3>
+ ${t.f.map((f,i)=>`<label class="mut">${esc(f[0])}</label><input data-k="${t.id}_${i}" placeholder="${esc(f[1])}">`).join('')}
+ <pre id="${t.id}_out"></pre><div id="${t.id}_chk"></div>
+ <div class="row"><button class="pri" data-pc="${t.id}">複製提示詞</button><span class="mut" id="${t.id}_msg"></span></div></div>`).join('');
+const upPrompt=id=>{const t=T.find(x=>x.id===id);if(!t)return;$('#'+id+'_out').textContent=fill(t);
+  const w=pii(t.f.map((f,i)=>S[id+'_'+i]||'').join(' '));
+  $('#'+id+'_chk').innerHTML=t.f.length?(w.length?`<div class="alert w">可能含個資：${esc(w.join('、'))}，請改寫後再送出。</div>`:`<div class="alert o">未偵測到個資，可以使用。</div>`):''};
+T.forEach(t=>upPrompt(t.id));
+
+/* ---------- 學習單表格 ---------- */
+const R=['放入熱水','放入冷水','回到室溫'];
+$('#recRows').innerHTML=R.map((r,i)=>`<tr><td>${r}</td><td><select data-k="r${i}_d"><option></option><option>上升</option><option>下降</option><option>不變</option></select></td><td><input data-k="r${i}_v" placeholder="例：2 公分／60 秒"></td><td><input data-k="r${i}_n"></td></tr>`).join('');
+$('#chkRows').innerHTML=[0,1,2].map(i=>`<tr><td><input data-k="c${i}_s" placeholder="AI 說…"></td><td><select data-k="c${i}_t"><option></option><option>事實</option><option>推論</option></select></td><td><select data-k="c${i}_e"><option></option><option>實驗紀錄</option><option>課本</option><option>兩者</option><option>找不到證據</option></select></td><td><select data-k="c${i}_r"><option></option><option>一致</option><option>不一致</option><option>待查證</option></select></td></tr>`).join('');
+
+/* ---------- 觀課表 ---------- */
+const A=[['備課規劃','課前運用數位工具／AI 進行教材準備、目標設定與流程規劃，並連結學科重點與學生需求'],['資源應用','適切運用數位資源或 AI 工具，協助學生理解概念、處理資料或完成任務'],['引導動機','透過數位工具／AI 建立情境、提出問題或示範，激發參與動機'],['互動協作','設計討論、合作、學習紀錄或發表活動，促進互動與學習歷程展現'],['即時回饋','透過數位工具／AI 檢視學習狀況，提供即時回饋、差異化、鷹架或補救延伸']];
+$('#aiObs').innerHTML=A.map((a,i)=>`<div class="ob"><div class="q"><b>${a[0]}</b>｜${a[1]}</div>
+ <div class="yn">${['是','否'].map(v=>`<label><input type="radio" name="a${i}" data-k="a${i}" value="${v}"><span>${v}</span></label>`).join('')}</div>
+ <input data-k="a${i}_m" placeholder="優點特色或建議" style="margin-top:6px"></div>`).join('');
+const B=[['1. 全班學習氣氛',['1-1 安心學習的環境','1-2 熱衷學習的環境','1-3 聆聽學習的環境','1-4 學生專注學習']],['2. 學生學習歷程',['2-1 老師關照每個學生','2-2 學生相互關注與傾聽','2-3 學生互相協助與討論','2-4 學生投入參與','2-5 發現特殊表現的學生']],['3. 學生學習結果',['3-1 學習成立','3-2 學習順利程度','3-3 挑戰 jump 的學習產生','3-4 思考程度深化','3-5 學生樂於學習']]];
+$('#scObs').innerHTML=B.map((g,gi)=>`<h3>${g[0]}</h3>`+g[1].map((q,qi)=>`<div class="ob"><div class="q">${q}</div><div class="sc">${[5,4,3,2,1].map(v=>`<label><input type="radio" name="b${gi}${qi}" data-k="b${gi}_${qi}" value="${v}"><span>${v}</span></label>`).join('')}</div></div>`).join('')).join('');
+
+/* ---------- 綁定與儲存 ---------- */
+const load=()=>document.querySelectorAll('[data-k]').forEach(el=>{const v=S[el.dataset.k];if(v==null)return;if(el.type==='radio')el.checked=el.value===v;else el.value=v});
+load();T.forEach(t=>upPrompt(t.id));
+document.addEventListener('input',e=>{const el=e.target;if(!el.dataset||!el.dataset.k)return;if(el.type==='radio'&&!el.checked)return;S[el.dataset.k]=el.value;save();const m=el.dataset.k.match(/^(p\d)_/);if(m)upPrompt(m[1])});
+document.addEventListener('change',e=>{const el=e.target;if(el.dataset&&el.dataset.k){S[el.dataset.k]=el.value;save()}});
+
+const v=k=>(S[k]||'').trim()||'—';
+const txtSheet=()=>[`【與AI協作學習單】${v('s_group')}`,`我看到：${v('s_see')}`,`我想知道：${v('s_ask')}`,`裝置設計：${v('s_build')}`,
+ ...R.map((r,i)=>`${r}：${v('r'+i+'_d')}／${v('r'+i+'_v')}／${v('r'+i+'_n')}`),'AI 回應查核：',
+ ...[0,1,2].filter(i=>S['c'+i+'_s']).map(i=>`・${v('c'+i+'_s')}（${v('c'+i+'_t')}；證據：${v('c'+i+'_e')}；${v('c'+i+'_r')}）`),
+ `小組結論：${v('s_conc')}`,`我的觀察證據：${v('s_e1')}`,`我查證的 AI 說法：${v('s_e2')}`,`我仍想問：${v('s_e3')}`,`AI 檢核後的修改：${v('s_fix')}`].join('\n');
+const txtObs=()=>[`【觀課紀錄】文化國中 801｜理化 5-1｜授課：石瑩潔｜115.12.08 第5節｜觀課者：${v('o_name')}`,'一、數位工具／AI 融入：',
+ ...A.map((a,i)=>`・${a[0]}：${v('a'+i)}　${S['a'+i+'_m']||''}`),`綜整建議：${v('o_sum')}`,'二、量化描述：',
+ ...B.flatMap((g,gi)=>g[1].map((q,qi)=>`・${q}：${v('b'+gi+'_'+qi)}`)),`質性描述：${v('o_qual')}`,`觀課後的學習與省思：${v('o_ref')}`].join('\n');
+const copy=async(text,msgEl)=>{try{await navigator.clipboard.writeText(text);msgEl.textContent='已複製 ✓'}catch(e){msgEl.textContent='無法自動複製，請長按選取'}setTimeout(()=>msgEl.textContent='',2500)};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.pc){const t=T.find(x=>x.id===b.dataset.pc);copy(fill(t),$('#'+t.id+'_msg'))}
+ if(b.dataset.copy){copy(b.dataset.copy==='sheet'?txtSheet():txtObs(),document.querySelector(`[data-msg="${b.dataset.copy}"]`))}
+ if(b.dataset.clear){if(b.dataset.armed){Object.keys(S).filter(k=>k.startsWith(b.dataset.clear)||(b.dataset.clear==='s_'&&/^[rc]\d/.test(k))||(b.dataset.clear==='o_'&&/^[ab]\d/.test(k))).forEach(k=>delete S[k]);save();
+   document.querySelectorAll('[data-k]').forEach(el=>{if(!(el.dataset.k in S)){if(el.type==='radio')el.checked=false;else el.value=''}});b.textContent='清空';delete b.dataset.armed}
+  else{b.dataset.armed=1;b.textContent='再按一次確認清空';setTimeout(()=>{b.textContent='清空';delete b.dataset.armed},3000)}}
+});
+/* ---------- AI 檢核 ---------- */
+const DEMO={s_group:'第 3 組（範例）',s_see:'熱水倒進杯子後，插在瓶子裡的吸管水位慢慢變高。',s_ask:'為什麼瓶子裡的水沒有變多，吸管裡的水卻會變高？',s_build:'小瓶 100 mL 玻璃瓶裝滿紅色水，插中吸管 0.5 cm，用黏土密封瓶口',
+ r0_d:'上升',r0_v:'8.6 公分／60 秒',r0_n:'前幾秒好像先降一點',r1_d:'下降',r1_v:'1.5 公分／60 秒',r1_n:'',r2_d:'下降',r2_v:'慢慢回到原位',r2_n:'',
+ c0_s:'水受熱體積膨脹，所以吸管水位上升',c0_t:'事實',c0_e:'兩者',c0_r:'一致',c1_s:'玻璃也會膨脹，所以液柱一開始先下降',c1_t:'事實',c1_e:'找不到證據',c1_r:'待查證',c2_s:'溫度計放越久，讀數越高',c2_t:'推論',c2_e:'實驗紀錄',c2_r:'不一致',
+ s_conc:'所有物質受熱都會膨脹，冷卻就會收縮。我們的溫度計放入熱水 60 秒，液柱上升 8.6 公分，放入冰水則下降。',s_e1:'熱水中液柱上升 8.6 公分',s_e2:'AI 說放越久讀數越高，但我們發現到某個高度就不再升了',s_e3:'為什麼一開始液柱會先往下？'};
+const RUB='A 現象與概念：說出受熱體積膨脹、冷卻收縮，且用「大部分物質」而非「所有物質」\nB 觀察證據：結論引用自己紀錄的條件與數據\nC 事實與推論：AI 說法有區分事實／推論，並以課本或實驗紀錄查證\nD 準確度因素：至少一項影響讀值或準確度的因素，並提出公平比較的方法';
+const mkChk=()=>`我們是國中八年級小組，這是理化「熱脹冷縮與自製溫度計」的學習單。請擔任學習單檢核助理，依下列規準逐項檢核：\n${RUB}\n\n請遵守：\n1. 每一項給「達成／部分達成／未達成」，並引用學習單中的原句當作依據。\n2. 未達成或部分達成時，只用一個問題提示我們思考，不要直接寫出答案或改寫我們的結論。\n3. 不可增加學習單裡沒有的數據。\n4. 最後問我們一個能延伸思考的問題。\n\n學習單內容：\n${txtSheet()}`;
+$('#loadDemo').onclick=()=>{Object.assign(S,DEMO);save();load();$('#chkMsg').textContent='已載入範例（第 3 組）';setTimeout(()=>$('#chkMsg').textContent='',2500)};
+$('#mkChk').onclick=()=>{const t=mkChk(),w=pii(t);$('#chkOut').textContent=t;$('#chkOut').style.display='block';$('#cpChk').style.display='';
+ $('#chkWarn').innerHTML=w.length?`<div class="alert w">可能含個資：${esc(w.join('、'))}，請先修改學習單。</div>`:`<div class="alert o">未偵測到個資，可貼到 e度。</div>`};
+$('#cpChk').onclick=()=>copy(mkChk(),$('#chkMsg'));
+/* ---------- 模擬實驗室 ---------- */
+const RHO=[[0,.99984],[4,.99997],[10,.9997],[20,.9982],[25,.99705],[30,.99565],[40,.99222],[50,.98804],[60,.9832],[70,.97777],[80,.97179]];
+const rho=T=>{T=Math.max(0,Math.min(80,T));for(let i=1;i<RHO.length;i++)if(T<=RHO[i][0]){const[a,ra]=RHO[i-1],[b,rb]=RHO[i];return ra+(rb-ra)*(T-a)/(b-a)}return RHO[RHO.length-1][1]};
+const relV={water:T=>rho(25)/rho(T)-1,alc:T=>1.1e-3*(T-25)};
+const OPT={tube:{thin:[.3,'細管 0.3 cm',4],mid:[.5,'中管 0.5 cm',7],thick:[.8,'粗管 0.8 cm',11]},vol:{s:[100,'小瓶 100 mL',56],l:[250,'大瓶 250 mL',86]},liq:{water:['水＋紅色素','#e03131'],alc:['酒精＋色素','#7048e8']},seal:{ok:['密封良好',1],leak:['瓶口漏氣',.35]}};
+const H0=10,TOP=40,BG=2.7e-5;
+const D=Object.assign({A:{tube:'mid',vol:'s',liq:'water',seal:'ok'},B:{tube:'thin',vol:'s',liq:'water',seal:'ok'}},S.labD||{});
+const L={Tb:25,t:0,since:0,run:true,speed:10,hist:[],marks:[],last:-9};
+const fresh=()=>({Tl:25,Tg:25,h:H0,h0:H0,lost:0,over:false});
+const st={A:fresh(),B:fresh()};
+const desc=k=>{const d=D[k];return `${OPT.vol[d.vol][1]}、${OPT.tube[d.tube][1]}、${OPT.liq[d.liq][0]}、${OPT.seal[d.seal][0]}`};
+const bathName=T=>T===80?'熱水 80°C':T===5?'冰水 5°C':'室溫 25°C';
+const devSVG=k=>{const d=D[k],w=OPT.vol[d.vol][2],tw=OPT.tube[d.tube][2],c=OPT.liq[d.liq][1],bh=d.vol==='l'?96:80;
+ let tk='';for(let cm=0;cm<=TOP;cm+=5){const y=180-cm*4;tk+=`<line x1="${92+tw/2}" x2="${(cm%10?98:102)+tw/2}" y1="${y}" y2="${y}" stroke="var(--mut)"/>`+(cm%10?'':`<text x="${106+tw/2}" y="${y+4}" font-size="12" fill="var(--mut)">${cm}</text>`)}
+ return `<svg viewBox="0 0 170 300" class="devsvg" aria-label="溫度計 ${k}">
+ <rect id="bath${k}" x="4" y="150" width="162" height="142" rx="12" opacity=".5"/>
+ <g id="steam${k}" stroke="var(--mut)" fill="none" stroke-width="2" stroke-linecap="round" opacity="0"><path d="M22 140q6-9 0-18t0-18"/><path d="M148 140q6-9 0-18t0-18"/></g>
+ <rect x="${85-w/2}" y="${282-bh}" width="${w}" height="${bh}" rx="14" fill="${c}" opacity=".8" stroke="var(--ink)" stroke-width="2"/>
+ <rect x="${85-w/2+6}" y="${290-bh}" width="5" height="${bh-20}" rx="2" fill="#fff" opacity=".45"/>
+ <rect x="${85-Math.min(w/2,30)/2-6}" y="${270-bh}" width="${Math.min(w/2,30)+12}" height="14" rx="3" fill="#8d6e63"/>
+ <rect x="${85-tw/2-2}" y="16" width="${tw+4}" height="${268-bh}" rx="2" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>
+ <rect id="col${k}" x="${85-tw/2}" width="${tw}" fill="${c}"/>${tk}</svg>`};
+const drawDevs=()=>{$('#devs').innerHTML=['A','B'].map(k=>`<div class="dev"><h3>溫度計 ${k}<span class="over" id="over${k}">溢出！</span></h3>${devSVG(k)}
+ ${Object.keys(OPT).map(o=>`<select data-dev="${k}" data-o="${o}" aria-label="${k} ${o}">${Object.entries(OPT[o]).map(([v,a])=>`<option value="${v}" ${D[k][o]===v?'selected':''}>${typeof a[0]==='number'?a[1]:a[0]}</option>`).join('')}</select>`).join('')}</div>`).join('')};
+const height=k=>{const d=D[k],s=st[k],V=OPT.vol[d.vol][0],r=OPT.tube[d.tube][0]/2,A=Math.PI*r*r;
+ return H0+(V*relV[d.liq](s.Tl)-V*BG*(s.Tg-25))/A*OPT.seal[d.seal][1]-s.lost};
+const step=dt=>{L.t+=dt;L.since+=dt;for(const k of ['A','B']){const s=st[k],d=D[k],tau=.4*OPT.vol[d.vol][0]*(d.liq==='alc'?.8:1);
+ s.Tl+=(L.Tb-s.Tl)*(1-Math.exp(-dt/tau));s.Tg+=(L.Tb-s.Tg)*(1-Math.exp(-dt/6));let h=height(k);
+ if(h>TOP){s.lost+=h-TOP;h=TOP;s.over=true}s.h=Math.max(0,h)}
+ if(L.t-L.last>=1){L.hist.push({t:L.t,A:st.A.h,B:st.B.h});L.last=L.t;if(L.hist.length>800)L.hist.shift()}};
+const mix=T=>{const f=Math.max(0,Math.min(1,(T-5)/75)),a=[51,154,240],b=[250,82,82];return `rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*f)).join(',')})`};
+const paint=()=>{for(const k of ['A','B']){const c=document.getElementById('col'+k);if(!c)continue;const s=st[k];
+ c.setAttribute('y',180-s.h*4);c.setAttribute('height',104-(D[k].vol==='l'?96:80)+s.h*4);
+ document.getElementById('bath'+k).setAttribute('fill',mix(L.Tb));document.getElementById('steam'+k).setAttribute('opacity',L.Tb>=60?.7:0);
+ document.getElementById('over'+k).style.display=s.over?'inline-block':'none'}
+ const dh=k=>{const v=st[k].h-st[k].h0;return(v>=0?'+':'')+v.toFixed(1)};
+ $('#stats').innerHTML=[['模擬時間',fmt(Math.round(L.t))],['換水浴後',Math.round(L.since)+' 秒'],['水浴',L.Tb+'°C'],['A 液溫',st.A.Tl.toFixed(1)+'°C'],['B 液溫',st.B.Tl.toFixed(1)+'°C'],['A 液柱',st.A.h.toFixed(1)+' cm'],['B 液柱',st.B.h.toFixed(1)+' cm'],['A 變化',dh('A')+' cm'],['B 變化',dh('B')+' cm']].map(x=>`<div class="stat"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('')};
+const chart=$('#labChart');
+const drawChart=()=>{const W=chart.clientWidth,H=chart.clientHeight;if(!W)return;const pl=34,pr=10,pt=10,pb=24,win=W<520?150:300;
+ const t1=Math.max(L.t,win),t0=t1-win,x=t=>pl+(t-t0)/win*(W-pl-pr),y=h=>pt+(1-h/TOP)*(H-pt-pb);
+ const pts=k=>L.hist.filter(p=>p.t>=t0).map(p=>x(p.t).toFixed(1)+','+y(p[k]).toFixed(1)).join(' ');
+ let g='';for(let h=0;h<=TOP;h+=10)g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(h)}" y2="${y(h)}" stroke="var(--line)"/><text x="${pl-6}" y="${y(h)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${h}</text>`;
+ L.marks.filter(m=>m.t>=t0).forEach(m=>g+=`<line x1="${x(m.t)}" x2="${x(m.t)}" y1="${pt}" y2="${H-pb}" stroke="${mix(m.T)}" stroke-dasharray="4 4" stroke-width="1.5"/>`);
+ g+=`<text x="${W-pr}" y="${H-6}" text-anchor="end" font-size="12" fill="var(--mut)">最近 ${win} 秒 →</text>`;
+ chart.innerHTML=g+`<polyline points="${pts('A')}" fill="none" stroke="var(--hot)" stroke-width="2.5"/><polyline points="${pts('B')}" fill="none" stroke="var(--cold)" stroke-width="2.5"/>`};
+const labRO=new ResizeObserver(drawChart);labRO.observe(chart);
+let prev=performance.now(),acc=0;
+const loop=now=>{const dt=Math.min(.1,(now-prev)/1000);prev=now;if(L.run){let s=dt*L.speed;while(s>0){const d=Math.min(.5,s);step(d);s-=d}}
+ if(document.getElementById('lab').classList.contains('on')){paint();acc+=dt;if(acc>.25){acc=0;drawChart()}}requestAnimationFrame(loop)};
+const setBath=T=>{L.Tb=T;L.since=0;L.marks.push({t:L.t,T});for(const k of ['A','B'])st[k].h0=st[k].h;
+ document.querySelectorAll('#bathBtns button').forEach(b=>b.classList.toggle('on',+b.dataset.t===T))};
+$('#bathBtns').onclick=e=>{const b=e.target.closest('button');if(b)setBath(+b.dataset.t)};
+$('#spd').onchange=e=>L.speed=+e.target.value;
+$('#labRun').onclick=e=>{L.run=!L.run;e.target.textContent=L.run?'暫停':'繼續'};
+const labReset=()=>{Object.assign(L,{Tb:25,t:0,since:0,hist:[],marks:[],last:-9});st.A=fresh();st.B=fresh();setBath(25);L.marks=[];drawChart()};
+$('#labReset').onclick=labReset;
+$('#devs').addEventListener('change',e=>{const s=e.target;if(!s.dataset.dev)return;e.stopPropagation();D[s.dataset.dev][s.dataset.o]=s.value;S.labD=D;save();drawDevs();
+ const k=s.dataset.dev;st[k]=fresh();st[k].Tl=st[k].Tg=L.Tb;st[k].h=st[k].h0=Math.min(TOP,Math.max(0,height(k)))});
+const recs=()=>Array.isArray(S.labRec)?S.labRec:[];
+const drawRecs=()=>{$('#labRows').innerHTML=recs().map(r=>`<tr><td>${esc(r.k)}</td><td>${esc(r.b)}</td><td>${esc(r.s)} 秒</td><td>${esc(r.T)}°C</td><td>${esc(r.h)} cm</td><td>${esc(r.d)} cm</td></tr>`).join('')||'<tr><td colspan="6" class="mut">尚無紀錄，按「記錄目前讀數」。</td></tr>'};
+const flash=m=>{$('#labMsg').textContent=m;setTimeout(()=>$('#labMsg').textContent='',2500)};
+$('#labRec').onclick=()=>{S.labRec=recs().concat(['A','B'].map(k=>({k:k+'（'+desc(k)+'）',b:bathName(L.Tb),s:Math.round(L.since),T:st[k].Tl.toFixed(1),h:st[k].h.toFixed(1),d:(st[k].h-st[k].h0).toFixed(1)})));save();drawRecs();flash('已記錄 A、B')};
+$('#labClr').onclick=()=>{S.labRec=[];save();drawRecs()};
+const aRes=()=>{const v=st.A.h-st.A.h0;return{v,dir:v>.2?'上升':v<-.2?'下降':'不變'}};
+$('#labToSheet').onclick=()=>{const i={80:0,5:1,25:2}[L.Tb],r=aRes();S['r'+i+'_d']=r.dir;S['r'+i+'_v']=`${r.v.toFixed(1)} 公分／${Math.round(L.since)} 秒（模擬）`;if(!S.s_build)S.s_build=desc('A')+'（模擬實驗室）';save();load();flash('已寫入學習單「'+R[i]+'」列')};
+$('#labToAI').onclick=()=>{const r=aRes();S.p1_0=`自製溫度計（${desc('A')}）放入${bathName(L.Tb)}，${Math.round(L.since)} 秒後液柱${r.dir}約 ${Math.abs(r.v).toFixed(1)} 公分（模擬實驗）`;save();load();upPrompt('p1');location.hash='prompts'};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-labcopy]');if(b)copy(recs().map(r=>`${r.k}｜${r.b}｜${r.s}秒｜液溫${r.T}°C｜液柱${r.h}cm｜變化${r.d}cm`).join('\n')||'（無紀錄）',$('#labMsg'))});
+drawDevs();drawRecs();requestAnimationFrame(loop);
+drawPh();show();route();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>理化探究與 AI 協作學習單</title>
+<meta name="claude:search" content="國中八年級理化「溫度與溫度計」的線上 AI 協作學習單，窄版設計可和 AI 對話視窗分割畫面並排。兩個任務（感官誤差、自製溫度計刻度之謎），每題依序寫我的想法、和 AI 第一輪對話、小組第二輪對話、我的反思，提示詞一鍵複製，完成後複製全文繳交。">
+<style>
+/* VOICE: 給八年級學生，一次只做一件事；IDEA: 四格學習單變成四個依序亮起的步驟
+   PICTURE: 頂部兩個任務切換＋四步驟進度點；COLOUR/TYPE: 熱紅 #d9480f、冷藍 #1864ab；Noto Sans TC
+   LAYOUT: 窄版單欄（適合半個螢幕），底部固定繳交鈕 */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f141a);--ink:light-dark(#1b2430,#e8edf2);--mut:light-dark(#5b6675,#9aa7b5);--line:light-dark(#dfe4ea,#2a3542);--card:light-dark(#f6f8fa,#17202a);--hot:light-dark(#d9480f,#ff7a45);--cold:light-dark(#1864ab,#5aa9ff);--ok:light-dark(#2b8a3e,#69db7c);--warn:light-dark(#b35c00,#ffc078)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+button,input,textarea{font:inherit;font-size:16px;color:inherit}
+input,textarea{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg)}
+textarea{min-height:96px;resize:vertical}
+button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--cold);outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto;padding:0 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:linear-gradient(115deg,var(--hot),#e8590c 45%,var(--cold));color:#fff;padding:14px 0 12px}
+.top h1{margin:0;font-size:24px;line-height:1.2}
+.id{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.id input{min-height:40px;font-size:15px;background:rgba(255,255,255,.95);color:#1b2430;border:0}
+.tip{font-size:13px;margin:8px 0 0;opacity:.95}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.tabs button{text-align:left;padding:8px 12px;line-height:1.3;min-height:56px}
+.tabs button small{display:block;color:var(--mut);font-size:13px}
+.tabs button.on{border:2px solid var(--hot);background:light-dark(#fff4e6,#2a1a10)}
+.dots{display:inline-flex;gap:4px;margin-left:6px;vertical-align:middle}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.dots i.f{background:var(--ok)}
+</style>
+<header class="top"><div class="wrap">
+  <h1>理化探究與 AI 協作學習單</h1>
+  <div class="id">
+    <input data-k="cls" placeholder="班級" aria-label="班級"><input data-k="no" placeholder="座號" aria-label="座號" inputmode="numeric"><input data-k="name" placeholder="姓名" aria-label="姓名"><input data-k="grp" placeholder="組別" aria-label="組別">
+  </div>
+  <p class="tip">分割畫面：學習單按 Alt＋[ 放左邊，e度按 Alt＋] 放右邊。姓名座號只用來繳交，不會放進給 AI 的提示詞。</p>
+</div></header>
+
+<style>
+.q{background:var(--card);border-radius:14px;padding:14px;font-size:15px}
+.q h2{font-size:18px;margin:0 0 6px;line-height:1.3}
+.q p{margin:6px 0}.q .hint{color:var(--mut)}
+.st{border-left:4px solid var(--line);padding:4px 0 4px 14px;margin:18px 0}
+.st.on{border-color:var(--hot)}.st.f{border-color:var(--ok)}.st.lock{opacity:.5}
+.st h3{margin:0 0 2px;font-size:17px}.st .sub{color:var(--mut);font-size:14px;margin:0 0 8px}
+.ai{background:var(--cold);border-color:var(--cold);color:#fff;font-weight:700;margin-bottom:8px}
+.msg{font-size:14px;margin-left:6px}.warn{color:var(--warn);font-size:14px}
+label.l{display:block;font-size:14px;color:var(--mut);margin:8px 0 4px}
+</style>
+<main class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div id="task"></div>
+  <p style="text-align:center;margin-top:24px"><button id="clr">清空重寫</button></p>
+</main>
+
+<style>
+.dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 14px}
+.dock .wrap{display:flex;align-items:center;gap:8px;padding:0}
+.dock button{flex:1;background:var(--hot);border-color:var(--hot);color:#fff;font-weight:700}
+</style>
+<div class="dock"><div class="wrap"><button id="submit">複製學習單，貼到 Classroom 繳交</button><span class="msg" id="subMsg"></span></div></div>
+
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={};try{S=JSON.parse(localStorage.getItem('hx-ai-sheet')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('hx-ai-sheet',JSON.stringify(S))}catch(e){}};
+const v=k=>(S[k]||'').trim(),d=k=>v(k)||'—';
+
+const T=[
+ {id:'t1',name:'任務一',title:'指令 1（觀念釐清）：感官誤差與溫度計的測量原理',
+  q:'準備三盆水：左盆冰水、中盆室溫水、右盆熱水。先把左手放入冰水、右手放入熱水各 30 秒，再同時把雙手放入中間的室溫水。結果左手覺得水「熱熱的」，右手卻覺得「涼涼的」。為什麼同一盆水會有兩種截然不同的感覺？若改用「酒精溫度計」測量這盆室溫水，它是利用什麼物理性質來客觀表示溫度？',
+  h:'人體皮膚感覺到的是「溫度高低」還是「熱量傳遞方向」？酒精溫度計受熱時，裡面液體的體積與玻璃管會發生什麼變化？'},
+ {id:'t2',name:'任務二',title:'指令 2（現象解釋）：自製水溫度計的刻度之謎',
+  q:'用裝滿紅色水的錐形瓶與細玻璃管做了一支「自製溫度計」。放入 0°C 冰水中，水面停在玻璃管 2 cm 處；放入 100°C 沸水中，水面升至 22 cm 處。若某天測得水面停在 7 cm 處，當時溫度是幾度？此外，這支自製水溫度計測量 0～4°C 的冷水時，會出現什麼異常現象？',
+  h:'「液柱高度變化量」與「溫度變化量」是否成正比？水在 4°C 時的體積與密度有什麼特殊性質，導致它不適合用來測量低溫？'}];
+const STEPS=[
+ {k:'me',t:'1. 我的想法',s:'個人推論與直覺：先不要問 AI，寫下你現在的想法和理由。',ph:'我覺得……因為……'},
+ {k:'ai1',t:'2. 我和 AI 對話',s:'第一輪：整理與概念探索。複製提示詞貼到 e度，再把 AI 回覆的重點貼回來。',ph:'貼上或摘要 AI 的回覆',ai:1},
+ {k:'grp',t:'3. 小組共識後和 AI 對話',s:'第二輪：深入驗證與討論。先寫小組共識，再請 AI 檢查。',ph:'貼上或摘要 AI 的回覆',ai:2},
+ {k:'ref',t:'4. 我的反思',s:'觀念總結與盲點突破：對照最初的想法，我釐清了什麼觀念？有什麼新發現？',ph:'原本我以為……，現在我知道……'}];
+let cur=S._tab==='t2'?1:0;
+
+const P1=t=>`我是國中八年級學生，正在做理化題目。\n題目：${t.q}\n我的想法是：「${v(t.id+'_me')}」\n請先不要直接給答案。請指出我的想法中哪裡有道理、哪裡需要再想，然後用一個問題引導我思考；一次只問一個問題。`;
+const P2=t=>`我們是國中八年級小組。\n題目：${t.q}\n我們討論後的共識是：「${v(t.id+'_grpc')}」\n請幫我們檢查：哪些推理有根據、哪些還需要驗證？請提出一個可以用課本或實驗查證的問題，不要直接寫出完整答案。`;
+const pii=s=>{const r=[];if(/\d{6,}/.test(s))r.push('長串數字');if(/09\d{2}[-\s]?\d{3}[-\s]?\d{3}/.test(s))r.push('手機號碼');if(/@/.test(s))r.push('電子郵件');if(v('name')&&s.includes(v('name')))r.push('你的姓名');return r};
+const copy=async(t,el,ok='已複製 ✓，貼到 e度')=>{try{await navigator.clipboard.writeText(t);el.textContent=ok}catch(e){el.textContent='無法複製'}setTimeout(()=>el.textContent='',3000)};
+
+const filled=(t,k)=>k==='grp'?v(t.id+'_grpc')&&v(t.id+'_grp'):v(t.id+'_'+k);
+const tabs=()=>{$('#tabs').innerHTML=T.map((t,i)=>`<button type="button" data-tab="${i}" class="${i===cur?'on':''}"><b>${t.name}</b><span class="dots">${STEPS.map(s=>`<i class="${filled(t,s.k)?'f':''}"></i>`).join('')}</span><small>${t.title.split('：')[1]}</small></button>`).join('')};
+const stepState=()=>{const t=T[cur];let open=true;STEPS.forEach((s,i)=>{const el=document.querySelector(`[data-st="${i}"]`),f=filled(t,s.k);
+ el.classList.toggle('f',!!f);el.classList.toggle('on',open&&!f);el.classList.toggle('lock',!open);
+ el.querySelectorAll('textarea,button').forEach(x=>x.disabled=!open);open=open&&!!f})};
+const render=()=>{const t=T[cur];
+ $('#task').innerHTML=`<div class="q"><h2>${t.name}｜${t.title}</h2><p><b>提問：</b>${t.q}</p><p class="hint"><b>思考方向：</b>${t.h}</p></div>`+
+ STEPS.map((s,i)=>`<div class="st" data-st="${i}"><h3>${s.t}</h3><p class="sub">${s.s}</p>
+  ${s.ai===2?`<label class="l" for="${t.id}_grpc">小組共識</label><textarea id="${t.id}_grpc" data-k="${t.id}_grpc" placeholder="我們一致認為……"></textarea><label class="l">AI 回覆</label>`:''}
+  ${s.ai?`<button type="button" class="ai" data-ai="${s.ai}">複製給 e度：第${s.ai===1?'一':'二'}輪提問</button><span class="msg" data-m="${s.ai}"></span><div class="warn" data-w="${s.ai}"></div>`:''}
+  <textarea data-k="${t.id}_${s.k}" placeholder="${s.ph}" aria-label="${s.t}"></textarea></div>`).join('');
+ document.querySelectorAll('#task [data-k]').forEach(el=>el.value=S[el.dataset.k]||'');tabs();stepState()};
+document.querySelectorAll('.top [data-k]').forEach(el=>el.value=S[el.dataset.k]||'');
+
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.k;if(!k)return;S[k]=e.target.value;save();if(k.startsWith('t')){tabs();stepState()}});
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.tab){cur=+b.dataset.tab;S._tab=T[cur].id;save();render();scrollTo(0,0)}
+ if(b.dataset.ai){const t=T[cur],n=b.dataset.ai,w=document.querySelector(`[data-w="${n}"]`),m=document.querySelector(`[data-m="${n}"]`);
+  if(n==='2'&&!v(t.id+'_grpc')){w.textContent='請先寫小組共識';return}
+  const p=n==='1'?P1(t):P2(t),bad=pii(p);if(bad.length){w.textContent='提示詞含'+bad.join('、')+'，請修改';return}w.textContent='';copy(p,m)}
+ if(b.id==='submit'){const txt=[`【理化探究與 AI 協作學習單】${d('cls')} 班 ${d('no')} 號 ${d('name')}｜第 ${d('grp')} 組`,
+  ...T.flatMap(t=>[``,`■ ${t.name}｜${t.title}`,`1. 我的想法：${d(t.id+'_me')}`,`2. 我和 AI 對話（第一輪）：${d(t.id+'_ai1')}`,`3. 小組共識：${d(t.id+'_grpc')}`,`   和 AI 對話（第二輪）：${d(t.id+'_grp')}`,`4. 我的反思：${d(t.id+'_ref')}`])].join('\n');copy(txt,$('#subMsg'),'已複製 ✓')}
+ if(b.id==='clr'){if(b.dataset.arm){S={};save();document.querySelectorAll('.top [data-k]').forEach(el=>el.value='');cur=0;render();b.textContent='清空重寫';delete b.dataset.arm}else{b.dataset.arm=1;b.textContent='再按一次確認清空';setTimeout(()=>{b.textContent='清空重寫';delete b.dataset.arm},3000)}}
+});
+render();
+}
+</script>
+</body>
+</html>
